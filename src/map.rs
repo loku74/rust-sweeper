@@ -24,13 +24,12 @@ pub struct Tile {
 pub struct Map {
     difficulty: Difficulty,
     tiles: Vec<Vec<Tile>>,
-    /// Mines are placed on the first reveal, around the clicked cell,
-    /// so the player never loses on their first move.
+    /// mines are placed on the first reveal
     mines_placed: bool,
 }
 
 impl Map {
-    /// Creates a board with every tile hidden and no mines yet.
+    // no mines yet
     pub fn new(difficulty: Difficulty) -> Self {
         let (width, height) = difficulty.dimensions();
         let hidden_empty = Tile {
@@ -65,9 +64,7 @@ impl Map {
             .count()
     }
 
-    /// Places the mines anywhere except the 3x3 square around `(first_x, first_y)`,
-    /// then computes every empty cell's neighbour count.
-    /// Only touches `cell`, so flags placed before the first reveal are kept.
+    /// Places the mines anywhere except the 3x3 square around `(first_x, first_y)`.
     fn place_mines(&mut self, first_x: usize, first_y: usize) {
         let (width, height) = (self.width(), self.height());
 
@@ -98,18 +95,15 @@ impl Map {
         self.tiles[y][x]
     }
 
-    /// What the player's left-click does, depending on the tile's state.
     pub fn reveal(&mut self, x: usize, y: usize) {
         match self.tiles[y][x].state {
             CellState::Hidden => self.open(x, y),
             CellState::Revealed => self.chord(x, y),
-            // Flagged/marked tiles are protected.
             CellState::Flagged | CellState::Marked => {}
         }
     }
 
-    /// Reveals a hidden tile; an `Empty(0)` spreads to its neighbours.
-    /// Only ever touches hidden tiles, which is what stops the recursion.
+    /// Reveals a hidden tile and spreads to its neighbours if its `Empty(0)`.
     fn open(&mut self, x: usize, y: usize) {
         if self.tiles[y][x].state != CellState::Hidden {
             return;

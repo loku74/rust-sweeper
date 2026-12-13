@@ -123,7 +123,6 @@ impl Theme {
         }
     }
 
-    /// The current theme. Works with any context (`App`, `Context<T>`).
     pub fn get(cx: &App) -> &Self {
         cx.global::<Self>()
     }

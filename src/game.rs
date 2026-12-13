@@ -1,10 +1,18 @@
 use crate::map::{CellState, Map, Tile};
 use crate::settings::Difficulty;
 
+#[derive(Copy, Clone)]
+pub enum GameStatus {
+    Playing,
+    Win,
+    Lose,
+}
+
 pub struct Game {
     map: Map,
     /// The tile the left mouse button is held down on, if any.
     pressed: Option<(usize, usize)>,
+    status: GameStatus,
 }
 
 impl Game {
@@ -12,6 +20,7 @@ impl Game {
         Self {
             map: Map::new(difficulty),
             pressed: None,
+            status: GameStatus::Playing,
         }
     }
 
@@ -69,5 +78,9 @@ impl Game {
 
     pub fn difficulty(&self) -> Difficulty {
         self.map.difficulty()
+    }
+
+    pub fn status(&self) -> GameStatus {
+        self.status
     }
 }
