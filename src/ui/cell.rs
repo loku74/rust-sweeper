@@ -1,5 +1,5 @@
-use gpui_kit::*;
-use gpui_kit::{base::StyledExt, prelude::FluentBuilder};
+use gpui::prelude::FluentBuilder;
+use gpui::*;
 
 use super::theme::Theme;
 use crate::map::{Cell, CellState, Tile};
@@ -17,7 +17,7 @@ pub struct CellView {
     pub playing: bool,
 }
 
-pub fn cell(id: usize, view: CellView, theme: &Theme) -> base::Button {
+pub fn cell(id: usize, view: CellView, theme: &Theme) -> Stateful<Div> {
     let CellView {
         tile,
         pressed,
@@ -49,7 +49,11 @@ pub fn cell(id: usize, view: CellView, theme: &Theme) -> base::Button {
         theme.cell_hidden
     };
 
-    base::Button::new(("cell", id))
+    div()
+        .id(("cell", id))
+        .flex()
+        .items_center()
+        .justify_center()
         .group("cell")
         .relative()
         .size_8()
@@ -58,7 +62,7 @@ pub fn cell(id: usize, view: CellView, theme: &Theme) -> base::Button {
         .border_color(theme.border)
         .bg(bg)
         .when_some(color, |this, color| this.text_color(color))
-        .font_bold()
+        .font_weight(FontWeight::BOLD)
         .child(label)
         // The hover overlay only exists while the game is being played.
         .when(playing, |this| {

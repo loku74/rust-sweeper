@@ -1,6 +1,6 @@
 # rust-sweeper
 
-Minesweeper in Rust with [gpui-kit](https://crates.io/crates/gpui-kit).
+Minesweeper in Rust with [gpui](https://gpui.rs).
 
 <p>
   <img src="screenshots/playing.png" width="300" alt="Game in progress">

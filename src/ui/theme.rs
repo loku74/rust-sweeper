@@ -1,4 +1,4 @@
-use gpui_kit::*;
+use gpui::*;
 
 /// Every colour used by the UI, named by role rather than by value.
 ///

@@ -3,23 +3,24 @@ mod map;
 mod settings;
 mod ui;
 
-use gpui_kit::*;
+use gpui::*;
+use gpui_platform::application;
 
 use game::Game;
 use settings::Difficulty;
 use ui::theme::Theme;
 
 fn main() {
-    application().with_assets(assets::Assets).run(|cx| {
-        init(cx);
+    application().run(|cx| {
         cx.set_global(Theme::dark());
 
-        open_window(WindowOptions::default(), cx, |_, cx| {
-            let game = Game::new(Difficulty::Beginner);
-
-            cx.new(|_| game)
+        cx.open_window(WindowOptions::default(), |_, cx| {
+            cx.new(|_| Game::new(Difficulty::Beginner))
         })
         // The window opens asynchronously; let the task run on its own and log any error.
         .detach_and_log_err(cx);
+
+        // Bring the app to the front when it starts.
+        cx.activate(true);
     });
 }

@@ -5,8 +5,7 @@ mod cell;
 pub mod theme;
 mod tooltip;
 
-use gpui_kit::base::StyledExt;
-use gpui_kit::*;
+use gpui::*;
 
 use crate::game::{Game, GameStatus};
 use button::bar_button;
@@ -31,7 +30,9 @@ impl Render for Game {
 
         let layout = div().flex().flex_col().items_center().gap_4();
 
-        let mines_left = div().font_semibold().child(self.mines_left().to_string());
+        let mines_left = div()
+            .font_weight(FontWeight::SEMIBOLD)
+            .child(self.mines_left().to_string());
 
         let difficulty_btn = bar_button("difficulty_btn", theme)
             .on_click(cx.listener(|this, _, _, cx| {

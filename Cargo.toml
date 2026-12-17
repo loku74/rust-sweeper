@@ -4,5 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-gpui-kit = "1.0.0"
+gpui = "0.3.0"
+# `runtime_shaders`: compile the Metal shaders at startup, so building doesn't need Xcode.
+gpui_platform = { version = "0.3.0", features = ["font-kit", "runtime_shaders"] }
 rand = "0.10.4"
