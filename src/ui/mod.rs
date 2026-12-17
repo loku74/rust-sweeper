@@ -8,9 +8,9 @@ mod tooltip;
 use gpui_kit::base::StyledExt;
 use gpui_kit::*;
 
-use crate::game::Game;
+use crate::game::{Game, GameStatus};
 use button::bar_button;
-use cell::cell;
+use cell::{CellView, cell};
 use theme::Theme;
 use tooltip::HelpTooltip;
 
@@ -27,7 +27,9 @@ impl Render for Game {
             .bg(theme.background)
             .text_color(theme.text);
 
-        let layout = div().flex().flex_col().gap_4();
+        let status = self.status();
+
+        let layout = div().flex().flex_col().items_center().gap_4();
 
         let mines_left = div().font_semibold().child(self.mines_left().to_string());
 
@@ -39,14 +41,18 @@ impl Render for Game {
             .tooltip(|_, cx| cx.new(|_| HelpTooltip("Change the difficulty")).into())
             .child(self.difficulty().to_string());
 
-        let theme_btn = bar_button("theme_btn", theme)
-            .on_click(cx.listener(|_, _, _, cx| {
-                let next = Theme::get(cx).mode.toggle();
-                cx.set_global(Theme::from_mode(next));
+        let restart_label = match status {
+            GameStatus::Playing => "Restart",
+            GameStatus::Win => "You won!",
+            GameStatus::Lose => "You lost",
+        };
+        let restart_btn = bar_button("restart_btn", theme)
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.restart();
                 cx.notify();
             }))
-            .tooltip(|_, cx| cx.new(|_| HelpTooltip("Switch light / dark mode")).into())
-            .child(theme.mode.to_string());
+            .tooltip(|_, cx| cx.new(|_| HelpTooltip("Start a new game")).into())
+            .child(restart_label);
 
         let bar = div()
             .flex()
@@ -54,7 +60,7 @@ impl Render for Game {
             .gap_8()
             .child(difficulty_btn)
             .child(mines_left)
-            .child(theme_btn);
+            .child(restart_btn);
 
         let mut grid = div()
             .flex()
@@ -68,7 +74,14 @@ impl Render for Game {
 
             for x in 0..self.width() {
                 let id = y * self.width() + x;
-                let button = cell(id, self.tile(x, y), self.is_pressed(x, y), theme)
+                let view = CellView {
+                    tile: self.tile(x, y),
+                    pressed: self.is_pressed(x, y),
+                    exploded: self.is_exploded(x, y),
+                    lost: status == GameStatus::Lose,
+                    playing: status == GameStatus::Playing,
+                };
+                let button = cell(id, view, theme)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.reveal(x, y);
                         cx.notify();

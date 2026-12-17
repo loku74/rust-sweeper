@@ -157,6 +157,44 @@ impl Map {
     pub fn difficulty(&self) -> Difficulty {
         self.difficulty
     }
+
+    /// The position of a revealed mine, if one was hit by a click or a wrong chord.
+    pub fn revealed_mine(&self) -> Option<(usize, usize)> {
+        (0..self.height())
+            .flat_map(|y| (0..self.width()).map(move |x| (x, y)))
+            .find(|&(x, y)| {
+                let tile = self.tiles[y][x];
+                tile.state == CellState::Revealed && tile.cell == Cell::Mine
+            })
+    }
+
+    /// Whether every tile that isn't a mine has been revealed.
+    pub fn all_safe_revealed(&self) -> bool {
+        self.mines_placed
+            && self
+                .tiles
+                .iter()
+                .flatten()
+                .all(|tile| tile.cell == Cell::Mine || tile.state == CellState::Revealed)
+    }
+
+    /// Shows every mine, used when the game is lost.
+    pub fn reveal_all_mines(&mut self) {
+        for tile in self.tiles.iter_mut().flatten() {
+            if tile.cell == Cell::Mine {
+                tile.state = CellState::Revealed;
+            }
+        }
+    }
+
+    /// Flags every mine, used when the game is won.
+    pub fn flag_all_mines(&mut self) {
+        for tile in self.tiles.iter_mut().flatten() {
+            if tile.cell == Cell::Mine {
+                tile.state = CellState::Flagged;
+            }
+        }
+    }
 }
 
 fn count_adjacent_mines(tiles: &[Vec<Tile>], x: usize, y: usize) -> usize {

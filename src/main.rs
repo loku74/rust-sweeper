@@ -19,6 +19,7 @@ fn main() {
 
             cx.new(|_| game)
         })
-        .expect("Failed to open window");
+        // The window opens asynchronously; let the task run on its own and log any error.
+        .detach_and_log_err(cx);
     });
 }
